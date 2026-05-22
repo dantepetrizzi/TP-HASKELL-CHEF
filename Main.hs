@@ -15,9 +15,6 @@ data Componente = UnComponente {
 } deriving (Show, Eq)
 
 --inicializaciones para probar funciones
-pepe :: Personaje
-pepe = UnPersonaje "Pepe" ["Lanzamiento"] tostado
-
 lemonPie :: ElPlato
 lemonPie = UnPlato 3 [UnComponente "harina" 200, UnComponente "limon" 80, UnComponente "huevo"  60]
 
@@ -89,4 +86,10 @@ esComplejo (UnPlato dificultad componentes) = (cantidadDeComponentes (UnPlato di
 
 noAptoHipertension :: Tipos 
 noAptoHipertension (UnPlato _ componentes)  =  llevaXIngrediente componentes ["sal"] 2
- 
+
+--PARTE B
+pepe :: Personaje
+pepe = UnPersonaje "Pepe Ronccino" ["darle sabor a un plato", "simplificarlo", "duplicar porcion"] platopepe
+
+platopepe :: ElPlato
+platopepe = UnPlato 10 [UnComponente "papa" 10,UnComponente "sal" 20, UnComponente "carne" 80, UnComponente "huevo"  60,UnComponente "harina" 200, UnComponente "limon" 80]
