@@ -1,79 +1,84 @@
 data Personaje = UnPersonaje {
     nombre :: String,
-    trucosDeCocina :: [String],
-    plato :: ElPlato
-} deriving (Show,Eq)
+    trucosDeCocina :: [Plato -> Plato],
+    plato :: Plato
+} 
 
-data ElPlato = UnPlato {
+data Plato = UnPlato {
     dificultad :: Int,
-    componentes :: [Componente]
-} deriving (Show,Eq)
-
-data Componente = UnComponente {
-    ingrediente :: String,
-    peso        :: Float
-} deriving (Show, Eq)
-
---inicializaciones para probar funciones
-lemonPie :: ElPlato
-lemonPie = UnPlato 3 [UnComponente "harina" 200, UnComponente "limon" 80, UnComponente "huevo"  60]
-
-tostado :: ElPlato
-tostado = UnPlato 8 [UnComponente "sal" 200, UnComponente "pan" 80, UnComponente "jamon"  60]
+    componentes :: [(String,Int)]
+} 
 
 --funciones auxiliares 
-type Platos = Float -> ElPlato -> ElPlato
-
 agregarComponente :: String -> Platos
-agregarComponente producto cantidad unplato= unplato {
-    componentes = componentes unplato ++ [UnComponente producto cantidad]
+agregarComponente producto cantidad unplato = unplato {
+    componentes = componentes unplato ++ [(producto,cantidad)]
 }
 
-salarYEndulzar :: Float -> Platos
-salarYEndulzar gramosDeSal gramosDeAzucar unplato = endulzar gramosDeAzucar (salar gramosDeSal unplato)
+salarYEndulzar :: Int -> Platos
+salarYEndulzar gramosDeSal gramosDeAzucar  = endulzar gramosDeAzucar . salar gramosDeSal
 
-duplicarPeso :: Componente -> Componente
-duplicarPeso (UnComponente ingrediente peso) = UnComponente ingrediente ((*2) peso)
+cambiarPorcionConFuncion :: (Int -> Int) -> Plato -> Plato
+cambiarPorcionConFuncion funcion unPlato = unPlato {
+    componentes = map (aplicarFuncionAGramos funcion) (componentes unPlato)
+}  
 
-cantidadDeComponentes :: ElPlato -> Int
-cantidadDeComponentes (UnPlato dificultad componentes) = length (componentes)
+aplicarFuncionAGramos :: (Int -> Int) -> (String,Int) -> (String,Int)
+aplicarFuncionAGramos funcion (nombre,gramos) = (nombre,funcion gramos)
 
-simplificarplato :: ElPlato -> ElPlato
-simplificarplato (UnPlato dificultad componentes) = UnPlato 5 (filter borrarcomponentes componentes)
+simplificarUnPlato :: Plato -> Plato
+simplificarUnPlato (UnPlato dificultad componentes) = UnPlato 5 (borrarElementosConMenosDeXGramos 10 componentes)
 
-borrarcomponentes :: Componente -> Bool
-borrarcomponentes (UnComponente ingrediente peso) = peso > 10
+borrarElementosConMenosDeXGramos :: Int -> [(String,Int)] -> [(String,Int)] 
+borrarElementosConMenosDeXGramos gramosMinimos  = filter (analizarMasDe10Gramos gramosMinimos) 
 
-llevaXIngrediente :: [Componente] -> [String] -> Float -> Bool
-llevaXIngrediente listacomponentes listaingredientes cantidadmaxima =  any (comparar listaingredientes cantidadmaxima) listacomponentes
+analizarMasDe10Gramos :: Int -> (String,Int)-> Bool
+analizarMasDe10Gramos gramosMinimos (nombre,gramos) = gramos >= gramosMinimos
 
-comparar :: [String] -> Float -> Componente -> Bool
-comparar listadeingredientes cantidadmaxima (UnComponente ingrediente peso )  = any (==ingrediente) listadeingredientes && peso > cantidadmaxima
+noEsApto ::[(String,Int)] -> [String] -> Int -> Bool
+noEsApto listaComponentesPlato listaIngredientesNoPermitidos cantidadmaxima = 
+    not (llevaXIngrediente listaComponentesPlato listaIngredientesNoPermitidos cantidadmaxima)
 
-noEsApto :: [Componente] -> [String] -> Float -> Bool
-noEsApto listacomponentes listaingredientes cantidadmaxima= not (llevaXIngrediente listacomponentes listaingredientes cantidadmaxima)
+llevaXIngrediente :: [(String,Int)] -> [String] -> Int -> Bool
+llevaXIngrediente listaComponentesPlato listaIngredientesNoPermitidos cantidadmaxima = 
+    any (matchComponentes listaIngredientesNoPermitidos cantidadmaxima) listaComponentesPlato
+
+matchComponentes :: [String] -> Int -> (String,Int) -> Bool
+matchComponentes listaIngredientesNoPermitidos cantidadmaxima (nombre, gramos) = 
+    elem nombre listaIngredientesNoPermitidos && gramos >= cantidadmaxima
+
+cantidadDeComponentesMayorAX :: Plato -> Int -> Bool
+cantidadDeComponentesMayorAX (UnPlato _ componentes) cantidadMinima = length componentes > cantidadMinima
+
+verSiDificultadEsMayorAX :: Plato -> Int-> Bool
+verSiDificultadEsMayorAX (UnPlato dificultad _) numeroAPasar = dificultad > 7
+
+menosCantidadDeComponentesp1Sobrep2 :: Plato -> Plato -> Bool
+menosCantidadDeComponentesp1Sobrep2 (UnPlato _ componente1) (UnPlato _ componente2) = sum (map snd componente1) < sum (map snd componente2) 
 
 
 --funciones principales
+type Platos = Int -> Plato -> Plato
+--PARTE A
 endulzar :: Platos
-endulzar    = agregarComponente "azucar"
+endulzar = agregarComponente "azucar"
 
 salar :: Platos
 salar   = agregarComponente "sal"
 
-darSabor :: Float -> Platos
+darSabor :: Int -> Platos
 darSabor  =  salarYEndulzar
 
-duplicarPorcion :: ElPlato -> ElPlato
-duplicarPorcion (UnPlato dificultad componentes) = UnPlato dificultad (map duplicarPeso componentes)
+duplicarPorcion :: Plato -> Plato
+duplicarPorcion = cambiarPorcionConFuncion (*2) 
 
-simplificar :: ElPlato -> ElPlato
-simplificar unplato
-    | cantidadDeComponentes unplato> 5 && dificultad unplato > 7 = simplificarplato unplato
-    |otherwise = unplato
+simplificar :: Plato -> Plato
+simplificar unPlato
+  | cantidadDeComponentesMayorAX unPlato 5 && verSiDificultadEsMayorAX unPlato 7 = simplificarUnPlato unPlato
+  | otherwise = unPlato
 
---Lo que nos interesa saber de los platos
-type Tipos = ElPlato -> Bool
+--PARTE A.2
+type Tipos = Plato -> Bool
 
 esVegano :: Tipos
 esVegano (UnPlato _ componentes)  = noEsApto componentes ["carne","huevo","alimentos lacteos"] 0
@@ -82,17 +87,38 @@ esSinTacc :: Tipos
 esSinTacc (UnPlato _ componentes)  = noEsApto componentes ["harina"] 0
 
 esComplejo :: Tipos
-esComplejo (UnPlato dificultad componentes) = cantidadDeComponentes (UnPlato dificultad componentes) > 5 && dificultad > 7
+esComplejo unPlato = cantidadDeComponentesMayorAX unPlato 5 && verSiDificultadEsMayorAX unPlato 7
 
 noAptoHipertension :: Tipos
 noAptoHipertension (UnPlato _ componentes)  =  llevaXIngrediente componentes ["sal"] 2
 
 --PARTE B
 pepe :: Personaje
-pepe = UnPersonaje "Pepe Ronccino" ["darle sabor a un plato", "simplificarlo", "duplicar porcion"] platopepe
+pepe = UnPersonaje "Pepe Ronccino" [darSabor 2 5,simplificar,duplicarPorcion] platoComplejo
 
-platopepe :: ElPlato
-platopepe = UnPlato 10 [UnComponente "papa" 10,UnComponente "sal" 20, UnComponente "carne" 80, UnComponente "huevo"  60,UnComponente "harina" 200, UnComponente "limon" 80]
+platoComplejo :: Plato
+platoComplejo = UnPlato 10 [("sal",5),("carne",250),("papas",100),("jamon",30),("lechuga",15),("cheddar",5)]
 
 --PARTE C
+cocinar :: Personaje  -> Plato 
+cocinar (UnPersonaje _ trucosDelCocinero platoDelPersonaje)  = aplicarTrucos trucosDelCocinero platoDelPersonaje
+
+aplicarTrucos :: [Plato -> Plato] -> Plato -> Plato
+aplicarTrucos listaTrucosDelCocinero platoDelPersonaje = foldl (flip ($)) platoDelPersonaje listaTrucosDelCocinero
+
+esMejorQue :: Plato -> Plato -> Bool
+esMejorQue unPlato otroPlato = verSiDificultadEsMayorAX unPlato (dificultad otroPlato) && menosCantidadDeComponentesp1Sobrep2 unPlato otroPlato
+
+--participanteEstrella :: [Personaje] -> Personaje
+--participanteEstrella = 
+
+
+
+
+--PARA CHECKEAR
+platoPrueba :: Plato
+platoPrueba = UnPlato 8 [("sal", 3), ("azucar", 5), ("harina", 50), ("manteca", 30), ("huevo", 2), ("leche", 100)]
+
+platoVegano :: Plato
+platoVegano = UnPlato 9 [("arroz", 100), ("zanahoria", 50), ("sal", 1)]
 
