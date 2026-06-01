@@ -51,11 +51,15 @@ cantidadDeComponentesMayorAX :: Plato -> Int -> Bool
 cantidadDeComponentesMayorAX (UnPlato _ componentes) cantidadMinima = length componentes > cantidadMinima
 
 verSiDificultadEsMayorAX :: Plato -> Int-> Bool
-verSiDificultadEsMayorAX (UnPlato dificultad _) numeroAPasar = dificultad > 7
+verSiDificultadEsMayorAX (UnPlato dificultad _) numeroAPasar = dificultad > numeroAPasar
 
 menosCantidadDeComponentesp1Sobrep2 :: Plato -> Plato -> Bool
 menosCantidadDeComponentesp1Sobrep2 (UnPlato _ componente1) (UnPlato _ componente2) = sum (map snd componente1) < sum (map snd componente2) 
 
+aplicarTrucos :: [Plato -> Plato] -> Plato -> Plato
+aplicarTrucos listaTrucosDelCocinero platoDelPersonaje = foldl (\plato truco -> truco plato)
+          platoDelPersonaje
+          listaTrucosDelCocinero
 
 --funciones principales
 type Platos = Int -> Plato -> Plato
@@ -103,14 +107,16 @@ platoComplejo = UnPlato 10 [("sal",5),("carne",250),("papas",100),("jamon",30),(
 cocinar :: Personaje  -> Plato 
 cocinar (UnPersonaje _ trucosDelCocinero platoDelPersonaje)  = aplicarTrucos trucosDelCocinero platoDelPersonaje
 
-aplicarTrucos :: [Plato -> Plato] -> Plato -> Plato
-aplicarTrucos listaTrucosDelCocinero platoDelPersonaje = foldl (flip ($)) platoDelPersonaje listaTrucosDelCocinero
-
 esMejorQue :: Plato -> Plato -> Bool
 esMejorQue unPlato otroPlato = verSiDificultadEsMayorAX unPlato (dificultad otroPlato) && menosCantidadDeComponentesp1Sobrep2 unPlato otroPlato
 
---participanteEstrella :: [Personaje] -> Personaje
---participanteEstrella = 
+elMejorPersonaje :: Personaje -> Personaje -> Personaje
+elMejorPersonaje p1 p2
+    | esMejorQue (cocinar p1) (cocinar p2) = p1
+    | otherwise = p2
+
+participanteEstrella :: [Personaje] -> Personaje
+participanteEstrella = foldr1 elMejorPersonaje 
 
 
 
