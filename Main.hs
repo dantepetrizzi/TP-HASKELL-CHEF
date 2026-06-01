@@ -30,10 +30,10 @@ simplificarUnPlato :: Plato -> Plato
 simplificarUnPlato (UnPlato dificultad componentes) = UnPlato 5 (borrarElementosConMenosDeXGramos 10 componentes)
 
 borrarElementosConMenosDeXGramos :: Int -> [(String,Int)] -> [(String,Int)] 
-borrarElementosConMenosDeXGramos gramosMinimos  = filter (analizarMasDe10Gramos gramosMinimos) 
+borrarElementosConMenosDeXGramos gramosMinimos  = filter (analizarMasXGramos gramosMinimos) 
 
-analizarMasDe10Gramos :: Int -> (String,Int)-> Bool
-analizarMasDe10Gramos gramosMinimos (nombre,gramos) = gramos >= gramosMinimos
+analizarMasXGramos :: Int -> (String,Int)-> Bool
+analizarMasXGramos gramosMinimos (nombre,gramos) = gramos >= gramosMinimos
 
 noEsApto ::[(String,Int)] -> [String] -> Int -> Bool
 noEsApto listaComponentesPlato listaIngredientesNoPermitidos cantidadmaxima = 
@@ -117,6 +117,14 @@ elMejorPersonaje p1 p2
 
 participanteEstrella :: [Personaje] -> Personaje
 participanteEstrella = foldr1 elMejorPersonaje 
+
+--PARTE D
+platinum :: Plato 
+platinum = UnPlato 10 listaInfinita 
+
+listaInfinita :: [(String, Int)]
+listaInfinita = iterate (\(_, a) -> ("ingrediente" ++ show (a+1), a+1)) ("ingrediente1", 1)
+
 
 
 
